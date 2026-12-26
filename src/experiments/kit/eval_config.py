@@ -1,36 +1,31 @@
+"""Shared Verifiers EvalConfig builder for factorial experiment cells."""
+
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
-from verifiers.types import ClientConfig, EvalConfig
+from verifiers.types import EvalConfig
 
-from experiments.common.client import build_client_config as build_shared_client_config
-from experiments.phase2.schema import Phase2Cell
-
-from .env_args import build_env_args, env_id_for_cell
-from .schema import Phase2MiniSweSpec
-
-
-def build_client_config(spec: Phase2MiniSweSpec) -> ClientConfig:
-    return build_shared_client_config(spec)
+from experiments.common.client import build_client_config
 
 
 def build_eval_config(
-    spec: Phase2MiniSweSpec,
-    cell: Phase2Cell,
+    spec: Any,
     *,
+    env_id: str,
+    env_args: dict[str, Any],
     cell_output_dir: Path,
 ) -> EvalConfig:
-    sampling: dict[str, Any] = dict(spec.sampling_args)
+    """Build one Verifiers ``EvalConfig`` for a single factorial cell."""
     return EvalConfig(
-        env_id=env_id_for_cell(cell),
-        env_args=build_env_args(cell, spec),
+        env_id=env_id,
+        env_args=env_args,
         env_dir_path=spec.env_dir_path,
         output_dir=str(cell_output_dir.resolve()),
         model=spec.model,
         client_config=build_client_config(spec),
-        sampling_args=sampling,
+        sampling_args=dict(spec.sampling_args),
         num_examples=spec.num_examples,
         rollouts_per_example=spec.rollouts_per_example,
         max_concurrent=spec.max_concurrent,
